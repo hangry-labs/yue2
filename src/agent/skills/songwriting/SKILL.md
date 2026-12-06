@@ -122,6 +122,9 @@ support guarantees.
    If the job fails with `planning_truncated` or `semantic_truncated`, explain
    that generation reached a limit and offer a shorter arrangement. Shorten
    instrumental sections or repeats before proposing edits to supplied lyrics.
+   Set `allow_validation: true` to require a take that finishes within its
+   budget. By default a request can return a partial take. Check
+   `generation.truncated` on completion and tell the user if it was cut off.
 4. On `complete`, return the **exact HTTP URL** provided by the tool. Mention
    its expiry and include the prepared lyrics if requested. Do not invent a
    download URL or claim to have listened to metadata. Use `cancel_song` with
@@ -141,8 +144,8 @@ Normally **omit `duration_seconds`** and keep this default. It gives the song ro
 to finish; it is not a request to write or generate five minutes of material.
 Do not add lyrics, repeats or instrumental sections just to fill the ceiling.
 Override it only when the user specifically requests a duration constraint or
-range. A smaller ceiling can make the job fail if the music reaches the limit
-before its ending. This control cannot enforce a minimum or an exact duration.
+range. A smaller ceiling can cut the song short. With `allow_validation: true`,
+the job fails if the music reaches the limit before its ending. This control cannot enforce a minimum or an exact duration.
 Each request starts a fresh composition.
 
 Choose `opus` for compact listening/sharing (the default) or `flac` for lossless

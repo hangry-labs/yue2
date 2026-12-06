@@ -11,7 +11,7 @@
       "post": {
         "operationId": "mcpRequest",
         "summary": "Agent music tools over Streamable HTTP JSON-RPC",
-        "description": "Tools: skill, generate_song, get_song, cancel_song. Generation requires a retrieved guide token and only accepts lyrics, direction, duration_seconds, tempo_bpm and format. Modern 2026-07-28 and legacy 2025-11-25/2025-06-18. Set Accept to application/json, text/event-stream; modern requests require MCP metadata and matching headers. No inline audio, runtime settings, sessions or SSE stream. See docs/MCP.md.",
+        "description": "Tools: skill, generate_song, get_song, cancel_song. Generation requires a retrieved guide token and only accepts lyrics, direction, duration_seconds, tempo_bpm, format and allow_validation. Modern 2026-07-28 and legacy 2025-11-25/2025-06-18. Set Accept to application/json, text/event-stream; modern requests require MCP metadata and matching headers. No inline audio, runtime settings, sessions or SSE stream. See docs/MCP.md.",
         "security": [{"BearerAuth": []}, {}],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["jsonrpc", "method"], "properties": {"jsonrpc": {"const": "2.0"}, "id": {"type": ["integer", "string"]}, "method": {"type": "string"}, "params": {"type": "object"}}}}}},
         "responses": {
@@ -572,6 +572,7 @@
           "cfg_scale": {"type": "number"}, "peak_clip": {"type": "integer", "default": 10}, "mp3_bitrate": {"type": "integer", "default": 128},
           "output_format": {"type": "string", "description": "Native audio format. The v1 adapters also accept wav and pcm aliases.", "default": "mp3"},
           "abc_sampling": {"$ref": "#/components/schemas/Sampling"}, "semantic_sampling": {"$ref": "#/components/schemas/Sampling"},
+          "allow_validation": {"type": "boolean", "default": false, "description": "Reject a partial take when a generation budget is exhausted. Duration limits and score validation still apply."},
           "plan_retries": {"type": "integer", "minimum": 0, "maximum": 8, "default": 2, "description": "Extra planning attempts for structurally malformed model-generated ABC, before semantic/audio generation. Zero disables retries, not the check. Supplied scores and replays are unchanged; greedy planning is not retried. This does not validate musical quality, lyrics or a complete ending."},
           "adapters": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "scale": {"type": "number", "default": 1}}}}
         }

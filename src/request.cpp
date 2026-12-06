@@ -24,6 +24,7 @@ void request_init(Yue2Request * r) {
     r->cot    = "full";
 
     r->duration         = 360.0f;
+    r->allow_validation = false;
     r->lm_seed          = -1;
     r->seed             = -1;
     r->steps            = 8;
@@ -121,6 +122,14 @@ static void add_sampling(yyjson_mut_doc *     doc,
 
 static bool request_parse_obj(yyjson_val * obj, Yue2Request * r, std::string * error = nullptr) {
     yyjson_val * v;
+
+    if ((v = yyjson_obj_get(obj, "allow_validation"))) {
+        if (!yyjson_is_bool(v)) {
+            if (error) *error = "allow_validation must be a boolean";
+            return false;
+        }
+        r->allow_validation = yyjson_get_bool(v);
+    }
 
     if ((v = yyjson_obj_get(obj, "plan_retries"))) {
         if (!yyjson_is_int(v) || (yyjson_is_uint(v) && yyjson_get_uint(v) > YUE2_PLAN_RETRIES_MAX) ||
@@ -277,6 +286,9 @@ std::string request_to_json(const Yue2Request * r, bool sparse) {
     if (!sparse || r->duration != d.duration) {
         yyjson_mut_obj_add_real(doc, root, "duration", r->duration);
     }
+    if (!sparse || r->allow_validation) {
+        yyjson_mut_obj_add_bool(doc, root, "allow_validation", r->allow_validation);
+    }
     if (!sparse || r->lm_seed != d.lm_seed) {
         yyjson_mut_obj_add_sint(doc, root, "lm_seed", r->lm_seed);
     }
@@ -362,6 +374,7 @@ Yue2Request request_replay(const Yue2Request & base,
                            int                 song,
                            int                 variation) {
     Yue2Request r      = base;
+    r.allow_validation  = false;
     r.abc              = abc;
     r.semantic_tokens  = tokens;
     r.lm_seed          = base.lm_seed + song;

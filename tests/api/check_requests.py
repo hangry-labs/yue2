@@ -24,6 +24,8 @@ def main():
     assert mapped['native']['seed'] == 9007199254740999 and mapped['native']['lm_seed'] == -1
     assert mapped['native']['steps'] == 8
     assert mapped['native']['plan_retries'] == 2
+    assert mapped['native']['allow_validation'] is False
+    assert translate({'input': original, 'allow_validation': True})['native']['allow_validation'] is True
     assert mapped['native']['synth_batch_size'] == 1
     assert translate({'input': original, 'synth_batch_size': 1})['native']['synth_batch_size'] == 1
     assert translate({'input': original, 'plan_retries': 0})['native']['plan_retries'] == 0
@@ -36,6 +38,7 @@ def main():
     instrumental = translate({'style': 'instrumental techno', 'input': '', 'speed': 4})
     assert instrumental['native']['lyrics'] == '' and instrumental['native']['style'] == 'instrumental techno'
     invalid = [
+        ({'input': original, 'allow_validation': 'true'}, ('allow_validation', 'invalid_value')),
         ('[]', ('', 'invalid_json')), ('{', ('', 'invalid_json')),
         ({}, ('input', 'missing_required_parameter')),
         ({'input': 'words', 'lyrics': 'different'}, ('input', 'invalid_value')),

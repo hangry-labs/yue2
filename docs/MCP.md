@@ -27,7 +27,7 @@ as the [music API](API.md); it is not OpenAI authentication or OAuth.
 | Tool | Input | Result |
 | --- | --- | --- |
 | `skill` | None | Current Markdown skill, version, one-hour `guide_token` |
-| `generate_song` | Guide token, lyrics, direction; optional duration, tempo, format | Opaque job handle, queued status, poll interval |
+| `generate_song` | Guide token, lyrics, direction; optional duration, tempo, format, truncation opt-in | Opaque job handle, queued status, poll interval |
 | `get_song` | `job_id` | Progress or an HTTP download link and audio metadata |
 | `cancel_song` | `job_id` | Cancellation for that job only; completed files remain available |
 
@@ -62,9 +62,8 @@ Example `generate_song` arguments, after reading the guide:
 Only these arguments are accepted. Duration is a **10–360-second ceiling**
 (MCP default **300 seconds / five minutes**), not a target. Normally omit
 `duration_seconds`; override it only for an explicit user duration constraint or
-range. Do not write extra material to fill five minutes. A song that reaches
-its budget before the ending fails, and this control cannot enforce an exact
-length or minimum.
+range. Do not write extra material to fill five minutes. Reaching the ceiling
+can cut a song short. This control cannot enforce an exact length or minimum.
 Raising it alone does not extend a short song: lyric length, phrasing,
 written-out repetitions, tempo and arrangement
 affect the actual length; short lyrics can still yield repetitions or extended
@@ -90,11 +89,14 @@ includes `url`, `expires_at`, `ttl_seconds: 3600`, format, MIME type, duration,
 size, sample rate and channel count. **No audio bytes or base64 are returned
 through MCP.** Save the handle if the agent connection closes.
 
-A job that exhausts a generation budget returns `status: "failed"` with `code`
+With `allow_validation: true`, a job that exhausts a generation budget returns
+`status: "failed"` with `code`
 and `message`. `planning_truncated` means the generated score stopped before its
 end. `semantic_truncated` means the music tokens reached their limit before the
 model emitted the ending. The job stops before rendering audio. Retry with a
 shorter arrangement and preserve user-supplied lyrics unless edits are allowed.
+Omit `allow_validation` or set it to `false` to render a partial take. The
+duration ceiling and score validation still apply. Check `generation.truncated` on the completed result.
 
 ## One-hour downloads and persistence
 

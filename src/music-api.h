@@ -90,6 +90,8 @@ static bool music_api_parse(const std::string & body, MusicApiRequest & out, Mus
             yyjson_get_sint(value) < 0 || yyjson_get_sint(value) > 8)
             return fail("plan_retries", "plan_retries must be an integer between 0 and 8.");
     }
+    if (auto * value = yyjson_obj_get(root, "allow_validation"); value && !yyjson_is_bool(value))
+        return fail("allow_validation", "allow_validation must be a boolean.");
     for (auto * key : {"abc_sampling", "semantic_sampling"}) {
         auto * sampling = get(key);
         if (!sampling) continue;

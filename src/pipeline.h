@@ -426,8 +426,9 @@ static bool pipeline_generate(Yue2Pipeline *          p,
                               std::vector<Yue2Song> * songs,
                               bool (*cancelled)(void *) = nullptr,
                               void * cancel_data        = nullptr,
-                              Yue2Truncation * reject_truncation = nullptr) {
-    if (reject_truncation) *reject_truncation = Yue2Truncation::none;
+                              Yue2Truncation * truncation_error = nullptr) {
+    if (truncation_error) *truncation_error = Yue2Truncation::none;
+    const bool reject_truncation = truncation_error && r.allow_validation;
     Timer   total_timer;
     Yue2Cot cot;
     if (!yue2_cot_parse(r.cot, &cot)) {
@@ -531,7 +532,7 @@ static bool pipeline_generate(Yue2Pipeline *          p,
                     r.abc_sampling.temperature != 0.0f, replan,
                     [&] { return cancelled && cancelled(cancel_data); }, &plan_traces[i]);
             if (reject_truncation && truncated[i]) {
-                *reject_truncation = Yue2Truncation::planning;
+                *truncation_error = Yue2Truncation::planning;
                 return false;
             }
             if (!valid) return false;
@@ -576,7 +577,7 @@ static bool pipeline_generate(Yue2Pipeline *          p,
         // The requested length caps the budget of the stage, never raises it
         Yue2Sampling semantic = r.semantic_sampling;
         int          budget   = (int) (r.duration * (float) YUE2_FRAME_RATE);
-        if (reject_truncation && r.duration > 0) budget = std::max(1, budget);
+        if (truncation_error && r.duration > 0) budget = std::max(1, budget);
         if (budget > 0 && budget < semantic.max_tokens) {
             fprintf(stderr, "[AR] Frame budget clamped to %d by the requested duration (%.1f s)\n", budget,
                     (double) r.duration);
@@ -595,7 +596,7 @@ static bool pipeline_generate(Yue2Pipeline *          p,
     if (reject_truncation && std::any_of(codes.begin(), codes.end(), [](const Yue2Generation & song) {
             return song.truncated;
         })) {
-        *reject_truncation = Yue2Truncation::semantic;
+        *truncation_error = Yue2Truncation::semantic;
         return false;
     }
 

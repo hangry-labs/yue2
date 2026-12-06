@@ -72,11 +72,12 @@ def main(binary):
             assert all('skill' in t['description'].lower() and 'first' in t['description'].lower() for t in listing['tools'])
             generate = next(t for t in listing['tools'] if t['name'] == 'generate_song')
             assert generate['inputSchema']['properties']['duration_seconds']['default'] == 300
+            assert generate['inputSchema']['properties']['allow_validation']['default'] is False
             resource = rpc('resources/read', {'uri': 'yue2://skills/songwriting'}, modern)['result']
             skill, _ = send(path='/skills/songwriting/SKILL.md', method='GET', headers={'Authorization': ''})
             assert resource['contents'][0]['text'] == skill.decode()
             guide = call('skill', modern=modern)['structuredContent']
-            assert guide['skill'] == skill.decode() and guide['skill_version'] == '7'
+            assert guide['skill'] == skill.decode() and guide['skill_version'] == '8'
             assert 'ceiling, not a target' in guide['skill']
             assert '30 seconds' in guide['skill']
             assert 'Three polls are not a failure threshold' in guide['skill']
@@ -89,7 +90,7 @@ def main(binary):
             arguments['guide_token'] = guide['guide_token']
             for field in ('steps', 'seed', 'model', 'adapters', 'cfg_scale', 'semantic_tokens', 'settings', 'speed', 'cot', 'plan_retries'):
                 assert call('generate_song', {**arguments, field: 1}, modern)['isError'], field
-            for field, value in [('duration_seconds', 0), ('duration_seconds', 361), ('format', 'mp3'),
+            for field, value in [('duration_seconds', 0), ('duration_seconds', 361), ('format', 'mp3'), ('allow_validation', 1),
                                  ('tempo_bpm', 29), ('tempo_bpm', 301), ('tempo_bpm', 90.5),
                                  ('lyrics', None), ('lyrics', 'a\0b'), ('direction', ''), ('guide_token', 'unknown')]:
                 assert call('generate_song', {**arguments, field: value}, modern)['isError'], field
@@ -105,6 +106,9 @@ def main(binary):
             assert generation['planning']['seed'] == generation['lm_seed']
             assert generation['tempo'] == {'mode': 'automatic', 'hint_bpm': None, 'measured_bpm': None}
             assert call('get_song', {'job_id': queued['job_id']}, modern)['structuredContent']['generation'] == generation
+            assert generation['truncated'] is False
+            strict = call('generate_song', {**arguments, 'allow_validation': True}, modern)['structuredContent']
+            assert strict['poll_after_seconds'] == 30
             from urllib.parse import urlsplit
             path = urlsplit(complete['url']).path
             body, headers = send(path=path, method='GET', headers={'Authorization': ''})

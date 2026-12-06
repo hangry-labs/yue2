@@ -82,14 +82,18 @@ helpers can download the completed file, but this is not live music generation.
 `stream_format="audio"` works; speech SSE events and `stream=true` are rejected.
 
 Native and compatibility generation support a ceiling of up to 360 seconds.
-`duration: 0` uses the six-minute server ceiling for generation. If the score
-planner or music token generator exhausts its budget, the job stops before
-rendering audio. The two `/v1/audio` endpoints return HTTP 422 with an OpenAI-shaped
-error. `error.code` is `planning_truncated` for the score budget or
+`duration: 0` uses the six-minute server ceiling for generation. Set
+`"allow_validation": true` to reject generation cutoffs. If the score planner
+or music token generator exhausts its budget, the job stops before rendering
+audio. The two `/v1/audio` endpoints return HTTP 422 with an OpenAI-shaped error. `error.code` is `planning_truncated` for the score budget or
 `semantic_truncated` for the music budget. A native `/job` status response reports
 `status: "failed"`, the same `code`, and an `error` string. Retry with a shorter
-arrangement. In a native batch, any truncated song fails the job before rendering.
-Replay of supplied music tokens follows the supplied stream.
+arrangement. With cutoff validation enabled, any truncated song fails the entire
+native batch before rendering. Omit `allow_validation` or pass `false` to render
+partial takes. The ceiling, score validation and other request limits still apply. Inspect
+`generation.truncated` in replay metadata or `generations[].truncated` in the
+native job status to tell whether the result reached a budget. The option
+defaults to `false`. Replay of supplied music tokens follows the supplied stream.
 
 ## Models and voices
 

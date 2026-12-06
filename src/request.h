@@ -39,6 +39,7 @@ struct Yue2Request {
     // target length in seconds, the budget the semantic stage stops at. The
     // preset of the stage caps it, so the shorter of the two wins.
     float duration;  // 360
+    bool allow_validation = false;  // Reject a partial take when a generation budget is exhausted.
 
     // generation. Two seeds: the token draw consumes lm_seed as a Philox key,
     // the acoustic noise consumes seed as an mt19937 seed. Splitting them is

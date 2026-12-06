@@ -48,6 +48,7 @@ int main() {
         auto default_args = parse(R"({"lyrics":"words","direction":"style"})");
         auto default_request = song_request(yyjson_doc_get_root(default_args.get()));
         check(default_request.duration == 300 && default_request.lyrics == "words" && default_request.tempo_bpm_hint == 0, "five-minute ceiling preserves short lyrics, no invented tempo");
+        check(!default_request.allow_validation, "MCP cutoff validation is opt-in");
         check(r.duration == 30, "explicit duration ceiling preserved");
         {
             Artifacts bounded(root / "bounded");
