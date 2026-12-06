@@ -1,6 +1,7 @@
 #pragma once
 // One bounded FIFO compute worker. HTTP threads never access model state.
 #include "results.h"
+#include "generation-limit.h"
 #include <atomic>
 #include <condition_variable>
 #include <deque>
@@ -20,6 +21,7 @@ inline const char * job_status_str(JobStatus s) {
 }
 struct Job {
     std::string id, kind, metrics_json, generations_json, error;
+    Yue2Truncation truncation = Yue2Truncation::none;  // Published with terminal status.
     std::chrono::steady_clock::time_point submitted = std::chrono::steady_clock::now();
     std::atomic<JobStatus> status{JobStatus::QUEUED};
     std::atomic<bool> cancel{false};

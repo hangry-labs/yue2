@@ -1,5 +1,6 @@
 #pragma once
 #include "generation.h"
+#include "generation-limit.h"
 // pipeline.h: YuE2 generation pipeline
 //
 // Turns one request into tracks: a symbolic plan, a semantic token stream,
@@ -424,7 +425,9 @@ static bool pipeline_generate(Yue2Pipeline *          p,
                               const Yue2Request &     r,
                               std::vector<Yue2Song> * songs,
                               bool (*cancelled)(void *) = nullptr,
-                              void * cancel_data        = nullptr) {
+                              void * cancel_data        = nullptr,
+                              Yue2Truncation * reject_truncation = nullptr) {
+    if (reject_truncation) *reject_truncation = Yue2Truncation::none;
     Timer   total_timer;
     Yue2Cot cot;
     if (!yue2_cot_parse(r.cot, &cot)) {
@@ -524,9 +527,14 @@ static bool pipeline_generate(Yue2Pipeline *          p,
                 truncated[i] = again[0].truncated;
                 return true;
             };
-            if (!yue2_check_planned_score(scores[i], r.lm_seed, i, B, r.plan_retries,
+            const bool valid = yue2_check_planned_score(scores[i], r.lm_seed, i, B, r.plan_retries,
                     r.abc_sampling.temperature != 0.0f, replan,
-                    [&] { return cancelled && cancelled(cancel_data); }, &plan_traces[i])) return false;
+                    [&] { return cancelled && cancelled(cancel_data); }, &plan_traces[i]);
+            if (reject_truncation && truncated[i]) {
+                *reject_truncation = Yue2Truncation::planning;
+                return false;
+            }
+            if (!valid) return false;
         }
     }
 
@@ -568,6 +576,7 @@ static bool pipeline_generate(Yue2Pipeline *          p,
         // The requested length caps the budget of the stage, never raises it
         Yue2Sampling semantic = r.semantic_sampling;
         int          budget   = (int) (r.duration * (float) YUE2_FRAME_RATE);
+        if (reject_truncation && r.duration > 0) budget = std::max(1, budget);
         if (budget > 0 && budget < semantic.max_tokens) {
             fprintf(stderr, "[AR] Frame budget clamped to %d by the requested duration (%.1f s)\n", budget,
                     (double) r.duration);
@@ -581,6 +590,13 @@ static bool pipeline_generate(Yue2Pipeline *          p,
                            cancelled, cancel_data)) {
             return false;
         }
+    }
+
+    if (reject_truncation && std::any_of(codes.begin(), codes.end(), [](const Yue2Generation & song) {
+            return song.truncated;
+        })) {
+        *reject_truncation = Yue2Truncation::semantic;
+        return false;
     }
 
     // Acoustic chunks: the context holds the prefix, the codes of the chunk

@@ -1,4 +1,6 @@
 {
+	"The score reached its planning limit. Try again with a shorter arrangement.": "Partytura osiągnęła limit planowania. Spróbuj ponownie z krótszą aranżacją.",
+	"The song reached its generation limit before the ending. Try again with a shorter arrangement.": "Utwór osiągnął limit generowania przed zakończeniem. Spróbuj ponownie z krótszą aranżacją.",
 	". Completed results survive restarts on the output volume until expiry (24 hours by default). Active and queued work does not resume.": ". Gotowe wyniki pozostają na woluminie po restarcie do wygaśnięcia (domyślnie 24 godziny). Zadania aktywne i oczekujące nie są wznawiane.",
 	". GET /v1/models lists YuE2. The native asynchronous routes below retain scores, replay data, latents and batch output.": ". GET /v1/models wyświetla YuE2. Poniższe natywne trasy asynchroniczne zachowują partytury, dane odtworzenia, latenty i wyniki partii.",
 	". Handle": ". Obsłuż",

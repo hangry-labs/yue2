@@ -1,4 +1,6 @@
 {
+	"The score reached its planning limit. Try again with a shorter arrangement.": "乐谱已达到规划上限。请缩短编排后重试。",
+	"The song reached its generation limit before the ending. Try again with a shorter arrangement.": "歌曲尚未结束就已达到生成上限。请缩短编排后重试。",
 	". Completed results survive restarts on the output volume until expiry (24 hours by default). Active and queued work does not resume.": "。已完成结果在重启后仍保留于输出卷中，直至过期（默认24小时）。活动和排队任务不会恢复。",
 	". GET /v1/models lists YuE2. The native asynchronous routes below retain scores, replay data, latents and batch output.": "。GET /v1/models列出YuE2。以下原生异步接口保留乐谱、重放数据、潜在表示及批量输出。",
 	". Handle": "。请处理",

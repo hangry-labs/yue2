@@ -76,7 +76,7 @@ def main(binary):
             skill, _ = send(path='/skills/songwriting/SKILL.md', method='GET', headers={'Authorization': ''})
             assert resource['contents'][0]['text'] == skill.decode()
             guide = call('skill', modern=modern)['structuredContent']
-            assert guide['skill'] == skill.decode() and guide['skill_version'] == '6'
+            assert guide['skill'] == skill.decode() and guide['skill_version'] == '7'
             assert 'ceiling, not a target' in guide['skill']
             assert '30 seconds' in guide['skill']
             assert 'Three polls are not a failure threshold' in guide['skill']

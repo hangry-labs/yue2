@@ -445,6 +445,11 @@ static bool validate(const std::string & json, httplib::Response & res, Yue2Requ
         res.set_content(json_string("error", parse_error), "application/json");
         return false;
     }
+    if (!std::isfinite(r->duration) || r->duration < 0 || r->duration > YUE2_MAX_GENERATION_SECONDS) {
+        res.status = 400;
+        res.set_content(json_string("error", "Duration must be between 0 and 360 seconds."), "application/json");
+        return false;
+    }
     Yue2Cot cot;
     if (!yue2_cot_parse(r->cot, &cot)) {
         res.status = 400;
@@ -582,16 +587,21 @@ static void run_job(std::shared_ptr<Job> job, Yue2Request request, bool direct =
     Timer worker_timer;
     double queue_seconds = std::chrono::duration<double>(worker_timer.t - job->submitted).count();
     size_t loads_before = store_load_count(g_pipeline.store);
+    // A zero duration had no request-specific ceiling. Apply the server ceiling
+    // to generation and continuation. Replay uses a previously supplied stream.
+    if (request.duration == 0 && request.semantic_tokens.empty()) request.duration = YUE2_MAX_GENERATION_SECONDS;
     fprintf(stderr, "[Server] Job %s: %s\n", job->id.c_str(), request_to_json(&request).c_str());
 
     std::vector<Yue2Song> songs;
     // Capture immutable identity on the worker, not from global configuration at GET time.
     const auto model_identity = generation_model(g_pipeline.model_path);
     const auto vae_identity = generation_model(g_pipeline.vae_path);
-    bool ok = pipeline_generate(&g_pipeline, request, &songs, server_cancel_job, (void *) &job->cancel);
+    bool ok = pipeline_generate(&g_pipeline, request, &songs, server_cancel_job, &job->cancel, &job->truncation);
     double pipeline_seconds = worker_timer.ms() / 1000.0;
 
     if (!ok) {
+        if (!job->cancel.load() && job->truncation != Yue2Truncation::none)
+            fprintf(stderr, "[Server] Job %s: %s\n", job->id.c_str(), yue2_truncation_message(job->truncation));
         job->status.store(job->cancel.load() ? JobStatus::CANCELLED : JobStatus::FAILED);
         return;
     }
@@ -771,7 +781,14 @@ static std::string agent_status(const std::string & handle, bool cancel) {
                      state == AgentState::CANCELLED ? "cancelled" : "failed");
     j.boolean("cancel_requested", agent->native->cancel.load());
     j.integer("queue_position", (int64_t) g_queue->position(agent->native->id));
-    if (state == AgentState::FAILED) j.text("message", "Song generation or export failed. Check server logs before retrying.");
+    if (state == AgentState::FAILED) {
+        if (agent->native->truncation != Yue2Truncation::none) {
+            j.text("code", yue2_truncation_code(agent->native->truncation));
+            j.text("message", yue2_truncation_message(agent->native->truncation));
+        } else {
+            j.text("message", "Song generation or export failed. Check server logs before retrying.");
+        }
+    }
     return j.dump();
 }
 
@@ -851,6 +868,10 @@ static void handle_music_api(const httplib::Request & req, httplib::Response & r
         return;
     }
     if (job->status.load() != JobStatus::DONE) {
+        if (job->status.load() == JobStatus::FAILED && job->truncation != Yue2Truncation::none) {
+            api_error(res, 422, {yue2_truncation_message(job->truncation), "", yue2_truncation_code(job->truncation)});
+            return;
+        }
         api_error(res, job->status.load() == JobStatus::CANCELLED ? 409 : 500,
                   {job->status.load() == JobStatus::CANCELLED ? "Generation was cancelled." : "Generation failed. Inspect the local server logs for details.", "", "generation_failed"}, "server_error");
         return;

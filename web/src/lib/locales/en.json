@@ -1,4 +1,6 @@
 {
+	"The score reached its planning limit. Try again with a shorter arrangement.": "The score reached its planning limit. Try again with a shorter arrangement.",
+	"The song reached its generation limit before the ending. Try again with a shorter arrangement.": "The song reached its generation limit before the ending. Try again with a shorter arrangement.",
 	". Completed results survive restarts on the output volume until expiry (24 hours by default). Active and queued work does not resume.": ". Completed results survive restarts on the output volume until expiry (24 hours by default). Active and queued work does not resume.",
 	". GET /v1/models lists YuE2. The native asynchronous routes below retain scores, replay data, latents and batch output.": ". GET /v1/models lists YuE2. The native asynchronous routes below retain scores, replay data, latents and batch output.",
 	". Handle": ". Handle",

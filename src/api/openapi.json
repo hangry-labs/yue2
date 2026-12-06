@@ -15,7 +15,7 @@
         "security": [{"BearerAuth": []}, {}],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["jsonrpc", "method"], "properties": {"jsonrpc": {"const": "2.0"}, "id": {"type": ["integer", "string"]}, "method": {"type": "string"}, "params": {"type": "object"}}}}}},
         "responses": {
-          "200": {"description": "JSON-RPC response. Tool results include text and structuredContent; failures use isError or JSON-RPC error.", "content": {"application/json": {"schema": {"type": "object"}}}},
+          "200": {"description": "JSON-RPC response. Tool results include text and structuredContent. A get_song result for a job that exhausted its budget has status failed and code planning_truncated or semantic_truncated.", "content": {"application/json": {"schema": {"type": "object"}}}},
           "202": {"description": "Accepted legacy notification, no body"},
           "400": {"description": "Malformed request, invalid metadata or mismatched MCP headers"},
           "401": {"description": "Local Bearer key required"},
@@ -54,6 +54,7 @@
           "401": {"$ref": "#/components/responses/Error"},
           "404": {"$ref": "#/components/responses/Error"},
           "409": {"$ref": "#/components/responses/Error"},
+          "422": {"$ref": "#/components/responses/Error", "description": "Score or music-token budget reached before the ending. Code: planning_truncated or semantic_truncated."},
           "429": {"$ref": "#/components/responses/Busy"},
           "507": {"$ref": "#/components/responses/Error"},
           "500": {"$ref": "#/components/responses/Error"},
@@ -74,6 +75,7 @@
           "401": {"$ref": "#/components/responses/Error"},
           "404": {"$ref": "#/components/responses/Error"},
           "409": {"$ref": "#/components/responses/Error"},
+          "422": {"$ref": "#/components/responses/Error", "description": "Score or music-token budget reached before the ending. Code: planning_truncated or semantic_truncated."},
           "429": {"$ref": "#/components/responses/Busy"},
           "507": {"$ref": "#/components/responses/Error"},
           "500": {"$ref": "#/components/responses/Error"},
@@ -109,7 +111,7 @@
           {"name": "id", "in": "query", "required": true, "schema": {"type": "string"}},
           {"name": "result", "in": "query", "description": "Presence requests the result instead of status", "schema": {"type": "integer", "enum": [1]}}
         ],
-        "responses": {"200": {"description": "Status JSON includes per-track generations (Generation schema) on completed synthesis, null for unknown legacy facts; or result: native synthesis multipart audio/replay/latents; VAE or compatibility jobs return raw audio/latents; transcription/tokenization return JSON", "content": {"application/json": {"schema": {"type": "object"}}, "multipart/mixed": {"schema": {"type": "string", "format": "binary"}}, "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}, "206": {"description": "Partial result bytes"}, "429": {"$ref": "#/components/responses/NativeBusy"}, "416": {"description": "Unsatisfiable byte range"}, "404": {"description": "Job/result unavailable or expired"}}
+        "responses": {"200": {"description": "Failed synthesis exposes code planning_truncated or semantic_truncated when a generation budget is exhausted. Status JSON includes per-track generations (Generation schema) on completed synthesis, null for unknown legacy facts; or result: native synthesis multipart audio/replay/latents; VAE or compatibility jobs return raw audio/latents; transcription/tokenization return JSON", "content": {"application/json": {"schema": {"type": "object"}}, "multipart/mixed": {"schema": {"type": "string", "format": "binary"}}, "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}, "206": {"description": "Partial result bytes"}, "429": {"$ref": "#/components/responses/NativeBusy"}, "416": {"description": "Unsatisfiable byte range"}, "404": {"description": "Job/result unavailable or expired"}}
       },
       "post": {
         "operationId": "cancelJob", "summary": "Request cooperative cancellation",
@@ -564,7 +566,7 @@
           "style": {"type": "string"}, "lyrics": {"type": "string"}, "cot": {"type": "string", "enum": ["full", "melody", "off"], "default": "full"},
           "abc": {"type": "string", "description": "Explicit score conditioning; fresh generation leaves this empty"},
           "semantic_tokens": {"type": "string"}, "source_tokens": {"type": "string"}, "source_start": {"type": "number"}, "source_end": {"type": "number"},
-          "duration": {"type": "number", "minimum": 0, "default": 360}, "steps": {"type": "integer", "minimum": 1, "default": 8},
+          "duration": {"type": "number", "minimum": 0, "maximum": 360, "default": 360, "description": "Generation ceiling in seconds. Zero uses the server ceiling of 360 seconds."}, "steps": {"type": "integer", "minimum": 1, "default": 8},
           "seed": {"type": "integer", "format": "int64", "default": -1}, "lm_seed": {"type": "integer", "format": "int64", "default": -1},
           "lm_batch_size": {"type": "integer", "minimum": 1, "default": 1}, "synth_batch_size": {"type": "integer", "minimum": 1, "maximum": 3, "default": 2, "description": "Acoustic renditions per composition. Fresh requests default to two; legacy replay requests with semantic_tokens and no count retain one."},
           "cfg_scale": {"type": "number"}, "peak_clip": {"type": "integer", "default": 10}, "mp3_bitrate": {"type": "integer", "default": 128},

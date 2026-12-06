@@ -58,7 +58,14 @@ inline std::string job_json(const Queue & queue, const std::shared_ptr<Job> & jo
     j.integer("queue_position", (int64_t) queue.position(job->id)); j.boolean("cancel_requested", job->cancel.load());
     if (state == JobStatus::DONE && !job->metrics_json.empty()) j.json("metrics", job->metrics_json);
     if (state == JobStatus::DONE) j.json("generations", job->generations_json.empty() ? "null" : job->generations_json);
-    if (state == JobStatus::FAILED) j.text("error", "Job failed; inspect the local server logs");
+    if (state == JobStatus::FAILED) {
+        if (job->truncation != Yue2Truncation::none) {
+            j.text("code", yue2_truncation_code(job->truncation));
+            j.text("error", yue2_truncation_message(job->truncation));
+        } else {
+            j.text("error", "Job failed; inspect the local server logs");
+        }
+    }
     return j.dump();
 }
 inline void attach_status_routes(httplib::Server & server, Queue & queue, Results & results,

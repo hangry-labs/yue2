@@ -1,4 +1,6 @@
 {
+	"The score reached its planning limit. Try again with a shorter arrangement.": "Partituret nådde plangrensen. Prøv igjen med et kortere arrangement.",
+	"The song reached its generation limit before the ending. Try again with a shorter arrangement.": "Sangen nådde genereringsgrensen før den var ferdig. Prøv igjen med et kortere arrangement.",
 	". Completed results survive restarts on the output volume until expiry (24 hours by default). Active and queued work does not resume.": ". Ferdige resultater beholdes på lagringsvolumet etter omstart til de utløper (normalt 24 timer). Pågående og kølagte jobber gjenopptas ikke.",
 	". GET /v1/models lists YuE2. The native asynchronous routes below retain scores, replay data, latents and batch output.": ". GET /v1/models viser YuE2. De asynkrone rutene nedenfor beholder notasjon, replay-data, latenter og batchresultater.",
 	". Handle": ". Håndter",

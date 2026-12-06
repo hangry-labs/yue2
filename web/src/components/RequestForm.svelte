@@ -72,7 +72,12 @@
 	// resume a pending job after page reload, or land a fresh submission.
 	// shared tail of both the onMount resume and the generate path.
 	async function landJob(job: PendingJob) {
-		await pollJob(job.id);
+		try {
+			await pollJob(job.id);
+		} catch (error) {
+			clearJob();
+			throw error;
+		}
 		const tracks = await jobResultTracks(job.id);
 		clearJob();
 		// one card per track. The card keeps the track's replay request:
@@ -118,8 +123,9 @@
 		if (job) {
 			busy = true;
 			landJob(job)
-				.catch(() => {
+				.catch((error: unknown) => {
 					clearJob();
+					toast(error instanceof Error ? error.message : String(error));
 				})
 				.finally(() => {
 					busy = false;

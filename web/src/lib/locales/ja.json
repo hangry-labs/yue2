@@ -1,4 +1,6 @@
 {
+	"The score reached its planning limit. Try again with a shorter arrangement.": "楽譜の作成が上限に達しました。短い構成で再試行してください。",
+	"The song reached its generation limit before the ending. Try again with a shorter arrangement.": "曲が終わる前に生成の上限に達しました。短い構成で再試行してください。",
 	". Completed results survive restarts on the output volume until expiry (24 hours by default). Active and queued work does not resume.": "。完了した結果は再起動後も有効期限まで出力ボリュームに残ります（既定24時間）。実行中・待機中の処理は再開しません。",
 	". GET /v1/models lists YuE2. The native asynchronous routes below retain scores, replay data, latents and batch output.": "。GET /v1/modelsでYuE2を確認できます。下のネイティブ非同期APIは譜面、再生成データ、潜在表現、バッチ出力を保持します。",
 	". Handle": "。次を処理してください：",
