@@ -138,3 +138,6 @@ an artificial worker; it does not measure model speed or musical quality.
 
 `task test:api` checks the deployed read-only snapshots. Real packaged CUDA/UI
 generation is a separate qualification.
+
+Original Hangry Labs material in this document is available under
+[MITNC-1.0](../LICENSE-HANGRY-LABS).

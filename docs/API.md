@@ -221,3 +221,6 @@ error shapes, PCM layout and pitch-preserving speed limits without weights.
 explicit live SDK checks using a supplied native request JSON fixture and local
 output paths. They generate audio; use a quiet local service and fixed seeds
 when checking output against a reference.
+
+Original Hangry Labs material in this document is available under
+[MITNC-1.0](../LICENSE-HANGRY-LABS).

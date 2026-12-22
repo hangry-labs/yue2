@@ -187,3 +187,6 @@ The transport follows the official
 [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
 Temporary links follow the pattern used in Hangry Labs' Faster Qwen TTS;
 audio inference remains entirely local here.
+
+Original Hangry Labs material in this document is available under
+[MITNC-1.0](../LICENSE-HANGRY-LABS).

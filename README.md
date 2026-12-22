@@ -340,3 +340,9 @@ Application source is [MIT](LICENSE). The model weights have separate
 terms. CUDA and other runtime dependencies retain their own licenses, so the
 complete container is not covered by a single MIT grant. No weights are shipped
 in the image; see [packaging safeguards](docs/DOCKER.md#weight-free-packaging).
+
+### Hangry Labs documentation
+
+[MITNC-1.0](LICENSE-HANGRY-LABS) applies to the original Hangry Labs material
+in the standalone documents listed there. See the existing project and
+third-party notices for the licenses of code, models and dependencies.

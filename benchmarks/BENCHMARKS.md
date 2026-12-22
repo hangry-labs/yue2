@@ -26,3 +26,6 @@ Speed, VRAM and lyric scores use the same measured songs. ASR runs afterward on 
 Cold GPU weights do not imply a cold filesystem cache: checksum verification reads model files first.
 
 See [speed](speed/BENCHMARKS.md), [memory](memory/BENCHMARKS.md), [lyrics](lyrics/BENCHMARKS.md), and [methodology](README.md).
+
+Original Hangry Labs material in this document is available under
+[MITNC-1.0](../LICENSE-HANGRY-LABS).
